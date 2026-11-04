@@ -1,0 +1,65 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'config/**'
+      - 'scripts/**'
+      - 'patches/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison flex libssl-dev libelf-dev python3 rsync ccache \
+            zip unzip zstd lz4 bc-ng libncurses-dev python2 git curl \
+            repo git-lfs abseil-cpp protobuf-compiler
+          sudo pip3 install --break-system-packages requests
+
+      - name: Set up ccache
+        uses: hendrikmuhs/ccache-action@v1
+        with:
+          key: ${{ matrix.key }}
+          max-size: 5G
+
+      - name: Cache build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            work/out
+            ~/.cache/ccache
+          key: kern-${{ github.sha }}
+          restore-keys: kern-
+
+      - name: Fetch sources
+        run: ./scripts/fetch.sh
+
+      - name: Apply patches
+        run: ./scripts/apply.sh
+
+      - name: Build
+        run: ./scripts/build.sh
+
+      - name: Package
+        run: ./scripts/package.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: asteroids-kernel-${{ github.sha }}
+          path: dist/
+          retention-days: 30
