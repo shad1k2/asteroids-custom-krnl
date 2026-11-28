@@ -2,3 +2,5 @@
 /dist/
 *.rej
 *.orig
+
+/dist-artifact/
