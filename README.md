@@ -20,7 +20,19 @@ SUSFS (`gki-android14-6.1`) + `CONFIG_KPM`.
 
 Build runs on GitHub Actions with `make` + clang-17. The vendor tree does not
 publish the bazel/kleaf tooling, so `BUILD_METHOD=make` is used; artifacts are
-`Image.gz` and dtbs (flash via AnyKernel3), not a complete `boot.img`.
+`Image.gz` and dtbs, not a complete `boot.img`.
+
+To make a flashable boot image from a stock GKI `boot.img` (v4, empty generic
+ramdisk, ramdisk lives in `init_boot.img`):
+
+```
+python3 scripts/repack_boot.py stock_boot.img Image.gz boot-asteroids.img
+fastboot flash boot_a boot-asteroids.img
+fastboot flash boot_b boot-asteroids.img
+```
+
+Keep the stock `vendor_boot.img` and `init_boot.img` for the first boot;
+patch `init_boot.img` with the SukiSU manager afterwards for root.
 
 ## Layout
 
