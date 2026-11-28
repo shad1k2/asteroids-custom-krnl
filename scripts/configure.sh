@@ -14,7 +14,8 @@ cd "$KERNEL"
 FRAGS=(arch/arm64/configs/gki_defconfig)
 for f in arch/arm64/configs/consolidate.fragment \
          arch/arm64/configs/vendor/${MSM_ARCH}_GKI.config \
-         arch/arm64/configs/vendor/${MSM_ARCH}_consolidate.config; do
+         arch/arm64/configs/vendor/${MSM_ARCH}_consolidate.config \
+         arch/arm64/configs/vendor/Asteroids.config; do
   [ -f "$f" ] && FRAGS+=("$f")
 done
 FRAGS+=("$ROOT/config/kernel.config")
