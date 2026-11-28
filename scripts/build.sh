@@ -12,6 +12,9 @@ OUT="$ROOT/work/out"
 case "$BUILD_METHOD" in
   make)
     echo ">> make build (variant $VARIANT)"
+    # scripts/setlocalversion appends '+' when LOCALVERSION is unset; we need
+    # the exact stock release string for vendor_dlkm vermagic.
+    export LOCALVERSION=
     # Pass tools on the command line: the kernel Makefile overrides env vars
     # when LLVM=1 is set (kconfig then looks for plain "ld.lld").
     make -C "$KERNEL" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
