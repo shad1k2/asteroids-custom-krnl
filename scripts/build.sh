@@ -17,6 +17,7 @@ case "$BUILD_METHOD" in
     make -C "$KERNEL" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
       CC=clang-17 LD=ld.lld-17 AR=llvm-ar-17 NM=llvm-nm-17 \
       OBJCOPY=llvm-objcopy-17 OBJDUMP=llvm-objdump-17 STRIP=llvm-strip-17 \
+      KCFLAGS="-Wno-error=frame-larger-than" \
       -j"$(nproc)" Image.gz dtbs
     ;;
   bazel)
