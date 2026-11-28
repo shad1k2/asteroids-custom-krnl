@@ -12,9 +12,11 @@ OUT="$ROOT/work/out"
 case "$BUILD_METHOD" in
   make)
     echo ">> make build (variant $VARIANT)"
-    export CC=clang-17 LD=ld.lld-17 AR=llvm-ar-17 NM=llvm-nm-17
-    export OBJCOPY=llvm-objcopy-17 OBJDUMP=llvm-objdump-17 STRIP=llvm-strip-17
+    # Pass tools on the command line: the kernel Makefile overrides env vars
+    # when LLVM=1 is set (kconfig then looks for plain "ld.lld").
     make -C "$KERNEL" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+      CC=clang-17 LD=ld.lld-17 AR=llvm-ar-17 NM=llvm-nm-17 \
+      OBJCOPY=llvm-objcopy-17 OBJDUMP=llvm-objdump-17 STRIP=llvm-strip-17 \
       -j"$(nproc)" Image.gz dtbs
     ;;
   bazel)
