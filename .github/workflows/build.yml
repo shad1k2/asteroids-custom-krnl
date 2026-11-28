@@ -26,14 +26,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             bc bison flex libssl-dev libelf-dev python3 rsync ccache \
-            zip unzip zstd lz4 bc-ng libncurses-dev python2 git curl \
-            repo git-lfs abseil-cpp protobuf-compiler
-          sudo pip3 install --break-system-packages requests
+            zip unzip zstd lz4 libncurses-dev git curl \
+            clang-17 lld-17 llvm-17 gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
 
       - name: Set up ccache
         uses: hendrikmuhs/ccache-action@v1
         with:
-          key: ${{ matrix.key }}
+          key: asteroids-kernel
           max-size: 5G
 
       - name: Cache build output
@@ -50,6 +49,9 @@ jobs:
 
       - name: Apply patches
         run: ./scripts/apply.sh
+
+      - name: Configure
+        run: ./scripts/configure.sh
 
       - name: Build
         run: ./scripts/build.sh

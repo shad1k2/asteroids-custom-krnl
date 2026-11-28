@@ -1,7 +1,10 @@
 # asteroids-custom-krnl
 
 Custom kernel for Nothing Phone (3a) Pro — codename **asteroids**, platform **anorak**,
-board **volcano**, SoC SM7635, kernel **6.1.172-android14-11** (KMI `android14-6.1`).
+board **volcano**, SoC SM7635, kernel **6.1.157** (KMI `android14-6.1`).
+Base: `NothingOSS/android_kernel_msm-6.1_nothing_sm7635` @ `sm7635/b/mr` (Nothing OS 4.1)
+plus ACK `android14-6.1-2025-12`. Nothing OS 5 (Android 17) kernel sources were not
+published as of 2026-11-28.
 
 Built with GitHub Actions. Stack: stock Nothing kernel tree + SuKISU Ultra (`builtin`) +
 SUSFS (`gki-android14-6.1`) + `CONFIG_KPM`.
@@ -11,9 +14,13 @@ SUSFS (`gki-android14-6.1`) + `CONFIG_KPM`.
 | Step | State |
 |---|---|
 | Vendor tree, clean build | work in progress |
-| + SuKISU builtin | pending |
-| + SUSFS | pending |
+| + SuKISU builtin | wired via `kernel/setup.sh` |
+| + SUSFS | patch + fs/include overrides applied |
 | + own patches (Essential Key -> KEYCODE_CAMERA) | planned |
+
+Build runs on GitHub Actions with `make` + clang-17. The vendor tree does not
+publish the bazel/kleaf tooling, so `BUILD_METHOD=make` is used; artifacts are
+`Image.gz` and dtbs (flash via AnyKernel3), not a complete `boot.img`.
 
 ## Layout
 

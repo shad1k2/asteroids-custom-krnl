@@ -8,10 +8,10 @@ DIST="$ROOT/dist"
 mkdir -p "$DIST"
 
 echo ">> searching for images in $OUT"
-find "$OUT" -maxdepth 4 \( -name 'boot.img' -o -name 'init_boot.img' -o -name 'Image.gz-dtb' -o -name 'dtb' -o -name 'vendor_boot.img' \) -print
+find "$OUT" -maxdepth 5 \( -name 'boot.img' -o -name 'init_boot.img' -o -name 'Image.gz' -o -name 'Image.gz-dtb' -o -name '*.dtb' -o -name 'vendor_boot.img' \) -print | head -40
 
 echo ">> copy images to $DIST"
-find "$OUT" -maxdepth 4 \( -name 'boot.img' -o -name 'init_boot.img' -o -name 'vendor_boot.img' \) -exec cp -f {} "$DIST/" \;
+find "$OUT" -maxdepth 5 -name 'Image.gz*' -exec cp -f {} "$DIST/" \;
 
 echo ">> dts/dtb"
 if [ -d "$OUT/arch/arm64/boot/dts" ]; then
