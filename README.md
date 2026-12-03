@@ -1,10 +1,9 @@
 # asteroids-custom-krnl
 
-Custom kernel for Nothing Phone (3a) Pro — codename **asteroids**, platform **anorak**,
-board **volcano**, SoC SM7635, kernel **6.1.157** (KMI `android14-6.1`).
-Base: `NothingOSS/android_kernel_msm-6.1_nothing_sm7635` @ `sm7635/b/mr` (Nothing OS 4.1)
-plus ACK `android14-6.1-2025-12`. Nothing OS 5 (Android 17) kernel sources were not
-published as of 2026-11-28.
+Custom kernel for Nothing Phone (3a) Pro — codename **asteroids**, SoC SM7635.
+Base: pure GKI ACK `android14-6.1-2026-12` (6.1.182). Nothing has not published
+NOS 5 vendor sources, so vendor drivers stay in the stock `vendor_dlkm`; the
+Image is built from `gki_defconfig` + our small fragment only (KPM + SUSFS).
 
 Built with GitHub Actions. Stack: stock Nothing kernel tree + SuKISU Ultra (`builtin`) +
 SUSFS (`gki-android14-6.1`) + `CONFIG_KPM`.

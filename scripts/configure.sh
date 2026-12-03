@@ -11,14 +11,9 @@ OUT="$ROOT/work/out"
 mkdir -p "$OUT"
 
 cd "$KERNEL"
-FRAGS=(arch/arm64/configs/gki_defconfig)
-for f in arch/arm64/configs/consolidate.fragment \
-         arch/arm64/configs/vendor/${MSM_ARCH}_GKI.config \
-         arch/arm64/configs/vendor/${MSM_ARCH}_consolidate.config \
-         arch/arm64/configs/vendor/Asteroids.config; do
-  [ -f "$f" ] && FRAGS+=("$f")
-done
-FRAGS+=("$ROOT/config/kernel.config")
+# Pure GKI: vendor drivers stay in stock vendor_dlkm. Merging vendor fragments
+# bakes Qualcomm drivers into Image and conflicts with the stock modules.
+FRAGS=(arch/arm64/configs/gki_defconfig "$ROOT/config/kernel.config")
 
 echo ">> merging: ${FRAGS[*]}"
 KCONFIG_CONFIG="$OUT/.config" scripts/kconfig/merge_config.sh -m -r -y "${FRAGS[@]}"

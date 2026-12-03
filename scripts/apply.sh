@@ -62,6 +62,13 @@ rm -f "$KERNEL/android/abi_gki_protected_exports_x86_64"
 echo ">> our own patches"
 if compgen -G "$ROOT/patches/*.patch" > /dev/null; then
   for p in "$ROOT"/patches/*.patch; do
+    # On pure ACK the SUSFS patch already carries this hunk; only the Nothing
+    # vendor tree needs the manual include fix.
+    if [ "$(basename "$p")" = "01_susfs_namespace_includes.patch" ] &&
+       grep -q 'susfs_is_current_ksu_domain' "$KERNEL/fs/namespace.c"; then
+      echo "   skipping $(basename "$p") (already applied)"
+      continue
+    fi
     echo "   applying $(basename "$p")"
     (cd "$KERNEL" && patch -p1 --forward < "$p")
   done
@@ -69,14 +76,7 @@ else
   echo "   (none yet)"
 fi
 
-# build.config.msm.gki defines apply_defconfig_fragment() and calls it for the
-# vendor fragments; our line is appended after that file is sourced, so our
-# options end up in the generated defconfig along with theirs.
-echo ">> wire config/kernel.config into the build"
-FRAGMENT="$ROOT/config/kernel.config"
-if ! grep -qF "$FRAGMENT" "$KERNEL/build.config.msm.anorak"; then
-  printf '\n# asteroids: our KSU/KPM/SUSFS config fragment\napply_defconfig_fragment "%s"\n' \
-    "$FRAGMENT" >> "$KERNEL/build.config.msm.anorak"
-fi
+# The config fragment is merged by scripts/configure.sh (pure gki_defconfig
+# + config/kernel.config), so nothing to wire into the vendor build configs.
 
 echo "apply: done"

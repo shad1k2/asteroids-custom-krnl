@@ -21,8 +21,7 @@ case "$BUILD_METHOD" in
       CC=clang-17 LD=ld.lld-17 AR=llvm-ar-17 NM=llvm-nm-17 \
       OBJCOPY=llvm-objcopy-17 OBJDUMP=llvm-objdump-17 STRIP=llvm-strip-17 \
       KCFLAGS="-Wno-error=frame-larger-than" \
-      dtstree=arch/arm64/boot/dts/vendor \
-      -j"$(nproc)" Image.gz dtbs
+      -j"$(nproc)" Image.gz
     ;;
   bazel)
     echo "ERROR: the published Nothing tree lacks the kleaf/nt_kleaf build" >&2

@@ -29,11 +29,20 @@ clone_at() {
   echo ">> $dir @ $(git -C "$dir" rev-parse HEAD)"
 }
 
-clone_at "$VENDOR_REPO" "$VENDOR_BRANCH" "$VENDOR_SHA" vendor
-if [ "$BUILD_METHOD" = bazel ]; then
+if [ -n "${VENDOR_ARCHIVE:-}" ]; then
+  if [ ! -f "$ROOT/work/vendor/Makefile" ]; then
+    echo ">> downloading $VENDOR_ARCHIVE"
+    mkdir -p "$ROOT/work/vendor"
+    curl -sSL --retry 5 --retry-all-errors "$VENDOR_ARCHIVE" | tar -xz -C "$ROOT/work/vendor"
+  fi
+  echo ">> vendor @ $(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL)' "$ROOT/work/vendor/Makefile" | tr '\n' '.')"
+else
+  clone_at "$VENDOR_REPO" "$VENDOR_BRANCH" "$VENDOR_SHA" vendor
+fi
+if [ -n "$MSM_KERNEL_REPO" ] && [ "$BUILD_METHOD" = bazel ]; then
   clone_at "$MSM_KERNEL_REPO" "$MSM_KERNEL_BRANCH" "$MSM_KERNEL_SHA" msm-kernel
 else
-  echo ">> skipping msm-kernel (only needed by the bazel build)"
+  echo ">> skipping msm-kernel (not part of the make build)"
 fi
 clone_at "$SUKISU_REPO" "$SUKISU_BRANCH" "$SUKISU_SHA" KernelSU
 clone_at "$SUSFS_REPO" "$SUSFS_BRANCH" "$SUSFS_SHA" susfs4ksu
